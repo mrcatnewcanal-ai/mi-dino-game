@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Símbolo Runner - No Internet</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f7f7f7;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+        #game-container {
+            position: relative;
+            width: 600px;
+            height: 200px;
+            border-bottom: 2px solid #535353;
+            background-color: white;
+        }
+        #dino {
+            position: absolute;
+            bottom: 0;
+            left: 50px;
+            width: 40px;
+            height: 40px;
+            font-size: 30px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .cactus {
+            position: absolute;
+            bottom: 0;
+            right: -50px;
+            width: 30px;
+            height: 40px;
+            font-size: 25px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #score {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            font-size: 20px;
+            color: #535353;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-container">
+        <div id="score">00000</div>
+        <div id="dino">🦖</div>
+    </div>
+
+    <script>
+        const dino = document.getElementById("dino");
+        const container = document.getElementById("game-container");
+        const scoreElement = document.getElementById("score");
+        
+        let isJumping = false;
+        let score = 0;
+        let gameActive = true;
+
+        // Función para saltar
+        function jump() {
+            if (isJumping) return;
+            isJumping = true;
+            let position = 0;
+            
+            let upInterval = setInterval(() => {
+                if (position >= 120) {
+                    clearInterval(upInterval);
+                    // Bajar
+                    let downInterval = setInterval(() => {
+                        if (position <= 0) {
+                            clearInterval(downInterval);
+                            isJumping = false;
+                        }
+                        position -= 5;
+                        dino.style.bottom = position + "px";
+                    }, 20);
+                }
+                position += 5;
+                dino.style.bottom = position + "px";
+            }, 20);
+        }
+
+        // Crear obstáculos (Cactus / Símbolos)
+        function createCactus() {
+            if (!gameActive) return;
+
+            const cactus = document.createElement("div");
+            cactus.classList.add("cactus");
+            cactus.innerHTML = "🌵"; // Puedes cambiar esto por "X" o "#"
+            container.appendChild(cactus);
+
+            let cactusPosition = 600;
+            let timer = setInterval(() => {
+                // Colisión
+                if (cactusPosition > 50 && cactusPosition < 90 && parseInt(dino.style.bottom) < 40) {
+                    alert("¡Game Over! Puntuación: " + score);
+                    gameActive = false;
+                    clearInterval(timer);
+                    location.reload(); // Reiniciar
+                }
+
+                cactusPosition -= 8;
+                cactus.style.left = cactusPosition + "px";
+
+                if (cactusPosition < -50) {
+                    clearInterval(timer);
+                    container.removeChild(cactus);
+                    score++;
+                    scoreElement.innerText = score.toString().padStart(5, '0');
+                }
+            }, 20);
+
+            // Aparecer siguiente cactus en tiempo aleatorio
+            let randomTime = Math.random() * (2000 - 700) + 700;
+            setTimeout(createCactus, randomTime);
+        }
+
+        // Control con espacio o click
+        document.addEventListener("keydown", (event) => {
+            if (event.code === "Space") jump();
+        });
+
+        createCactus();
+    </script>
+</body>
+</html>
